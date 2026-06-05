@@ -1,0 +1,128 @@
+## https://dev.azure.com/IngEurCDaaS01/IngOne/_git/P15915-autobahn-templates?path=/templates/deploy/de/deploy.yml
+# yaml-language-server: $schema=https://p159159c44.file.core.windows.net/autobahn-schema/master/autobahn-schema-complete.json?sv=2023-01-03&st=2024-04-22T15%3A32%3A08Z&se=2032-04-23T15%3A32%3A00Z&sr=s&sp=rl&sig=gzJgAxUbRFHxp1qQugq2c1uuEvyIlLP4aM5GTBuSGPU%3D
+
+trigger: none
+pr: none
+
+appendCommitMessageToRunName: false
+
+resources:
+  pipelines:
+    - pipeline: 'build'
+      source: 'P33435-network-health-checker-build'
+      tags:
+        - readyForDeploy
+
+  repositories:
+    - repository: autobahn
+      type: git
+      name: 'IngOne/P15915-autobahn-templates'
+      ref: master
+
+variables:
+  - template: shared-variables.yml
+
+parameters:
+  - name: action
+    displayName: 'Action'
+    type: string
+    default: 'deploy'
+    values:
+      - deploy
+      - rollback
+      - scale
+      - restart
+      - uninstall
+  - name: canaryRelease
+    displayName: 'Run as canary release'
+    type: boolean
+    default: 'false'
+  - name: deployVersion
+    displayName: 'Deploy version'
+    type: string
+    default: 'FromResourceList'
+    values:
+      - FromResourceList
+      - FromBranchTag
+  - name: deploy_dev
+    displayName: 'Check to deploy to dev / ICHP DE'
+    type: boolean
+    default: 'true'
+  - name: deploy_test
+    displayName: 'Check to deploy to test / ICHP DE'
+    type: boolean
+    default: 'false'
+  - name: deploy_acc01
+    displayName: 'Check to deploy to acc01 / ICHP DE'
+    type: boolean
+    default: 'false'
+  - name: deploy_acc02
+    displayName: 'Check to deploy to acc02 / ICHP DE'
+    type: boolean
+    default: 'false'
+  - name: deploy_prod01
+    displayName: 'Check to deploy to prod01 / ICHP DE'
+    type: boolean
+    default: 'false'
+  - name: deploy_prod02
+    displayName: 'Check to deploy to prod02 / ICHP DE'
+    type: boolean
+    default: 'false'
+  - name: changeNumber
+    displayName: 'Change number for tagging'
+    type: string
+    default: 'None'
+  - name: replicasNumber
+    displayName: 'Desired replicas number for scale'
+    type: string
+    default: '2'
+
+stages:
+
+  - template: templates/deploy/de/deploy.yml@autobahn
+    parameters:
+      acrEndpoint: ${{ variables.acrEndpoint }}
+      assetName: ${{ variables.assetName }}
+      purposeId: ${{ variables.purposeId }}
+      deployVersion: ${{ parameters.deployVersion }}
+      deployTimeout: ${{ variables.deployTimeout }}
+      action: ${{ parameters.action }}
+      tags: ${{ parameters.changeNumber }}
+      replicasNumber: ${{ parameters.replicasNumber }}
+      helmReleaseName: ${{ variables.helmReleaseName }}
+      canaryRelease: ${{ parameters.canaryRelease }}
+      includeSecrets: ${{ variables.includeSecrets }}
+      envProp:
+        - ${{ if parameters.deploy_dev }}:
+            - {
+              stage: 'dev',
+              datacenter: 'test01',
+              skipHelmDryRun: true,
+              namespace: '01',
+            }
+        - ${{ if parameters.deploy_test }}:
+            - {
+              stage: 'test',
+              datacenter: 'test01',
+            }
+        - ${{ if parameters.deploy_acc01 }}:
+            - {
+              stage: 'acc',
+              datacenter: 'acc01',
+            }
+        - ${{ if parameters.deploy_acc02 }}:
+            - {
+              stage: 'acc',
+              datacenter: 'acc02',
+            }
+        - ${{ if parameters.deploy_prod01 }}:
+            - {
+              stage: 'prod',
+              datacenter: 'prod01',
+            }
+        - ${{ if parameters.deploy_prod02 }}:
+            - {
+              stage: 'prod',
+              datacenter: 'prod02',
+            }
+

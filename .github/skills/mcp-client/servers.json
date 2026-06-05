@@ -1,0 +1,7 @@
+{
+  "scs-ai": {
+    "url": "https://scsmcpserver.dev-delivserv-02.apps.test01.ichp.corp.int/mcp/",
+    "when": "ING platform knowledge: Helm charts, Autobahn CI/CD pipelines, ICHP-DE container deployment, Cert2Go certificate management, CyberArk access patterns, Oracle/Databahn database standards, SCS architecture guidelines, base images, CI Portal.",
+    "tools": []
+  }
+}

@@ -1,0 +1,16 @@
+variables:
+  #System.Debug: true
+  acrEndpoint: 'P33435-devacr-ACR-write'
+  prismaWhitelist: 'backend/azure-pipelines/whitelist.yml'
+  prismaEndpoint: 'P33435-svc-Prisma-NONPROD'
+  targetRepositoryACR: 'p33435devacr.azurecr.io'
+  assetName: 'amipdh'
+  purposeId: 'P33435'
+  acrEndpointBaseImage: 'P15915-BaseImagesDE-ACR-read'
+  helmpath: backend/helm
+  dockerpath: backend/
+  includeSecrets: false
+  helmReleaseName: 'network-check-backend'
+  deployTimeout: '10m'
+  qualeBaseBranch: master
+

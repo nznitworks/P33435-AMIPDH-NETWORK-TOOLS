@@ -1,0 +1,80 @@
+## https://dev.azure.com/IngEurCDaaS01/IngOne/_git/P15915-autobahn-templates?path=/templates/build/de
+## https://orangesharing.com/display/scs/Build+pipeline
+# yaml-language-server: $schema=https://p159159c44.file.core.windows.net/autobahn-schema/master/autobahn-schema-complete.json?sv=2023-01-03&st=2024-04-22T15%3A32%3A08Z&se=2032-04-23T15%3A32%3A00Z&sr=s&sp=rl&sig=gzJgAxUbRFHxp1qQugq2c1uuEvyIlLP4aM5GTBuSGPU%3D
+
+trigger:
+  - 'none'
+
+resources:
+  repositories:
+    - repository: autobahn
+      type: git
+      name: 'IngOne/P15915-autobahn-templates'
+      ref: master
+
+variables:
+  - template: shared-variables.yml
+
+parameters:
+  - name: version
+    displayName: 'Version'
+    type: string
+    default: 'Auto'
+
+  - name: buildType
+    displayName: 'Build'
+    type: string
+    default: 'default'
+    values:
+      - default
+      - justRetag
+      - justHelm
+      - justDocker
+      - justWhitelist
+
+  - name: skipDeploy
+    displayName: 'Skip deploy'
+    type: boolean
+    default: 'false'
+
+stages:
+
+  - template: templates/build/build.yml@autobahn
+    parameters:
+      buildMode: [helm,image]
+      targetPlatform: 'ichp-de'
+      purposeId: ${{ variables.purposeId }}
+      version: ${{ parameters.version }}
+      helmpath: ${{ variables.helmpath }}
+      gitVersionConfigPath: backend/azure-pipelines/gitversion/GitVersion.yml
+      buildType: ${{ parameters.buildType }}
+      autoRetagging: true
+      assetName: ${{ variables.assetName }}
+      acrEndpoint: ${{ variables.acrEndpoint }}
+      targetRepositoryACR: ${{ variables.targetRepositoryACR }}
+      prismaWhitelist: ${{ variables.prismaWhitelist }}
+      acrEndpointBaseImage: ${{ variables.acrEndpointBaseImage }}
+      imageName: ${{ variables.helmReleaseName }}
+      dockerpath: ${{ variables.dockerpath }}
+      runCheckmarx: false
+
+  - ${{ if not(parameters.skipDeploy) }}:
+      - template: templates/deploy/de/deploy.yml@autobahn
+        parameters:
+          dependsOn:
+            - containerBuild
+          acrEndpoint: ${{ variables.acrEndpoint }}
+          assetName: ${{ variables.assetName }}
+          purposeId: ${{ variables.purposeId }}
+          helmReleaseName: ${{ variables.helmReleaseName }}
+          deployTimeout: ${{ variables.deployTimeout }}
+          includeSecrets: ${{ variables.includeSecrets }}
+
+          action: 'deploy'
+          envProp:
+            - {
+              environment: 'P33435-amipdh-dev',
+              stage: 'test',
+              datacenter: 'test',
+              namespace: '01'
+            }

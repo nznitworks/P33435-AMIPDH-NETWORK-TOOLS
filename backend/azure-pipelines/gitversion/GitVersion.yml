@@ -1,0 +1,15 @@
+mode: Mainline
+major-version-bump-message: '\+semver:\s?(breaking|major)|\*major'
+minor-version-bump-message: '\+semver:\s?(feature|minor)|\*minor'
+patch-version-bump-message: '\+semver:\s?(fix|patch)|\*patch'
+no-bump-message: '\+semver:\s?(none|skip)|\*skip|\-skipci'
+branches:
+  main:
+    regex: ^master$|^main$|^trunk$|^release$|^release\/.*$
+    increment: patch
+  develop:
+    regex: ^(?!.*(master|main|trunk|release|release\/.*$))
+    tag: SNAPSHOT
+    source-branches: [ main ]
+
+

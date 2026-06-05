@@ -1,0 +1,44 @@
+
+- name: Build Network Health Checker Backend
+  hosts: localhost
+  become: false
+  # gather_facts: false
+
+  tasks:
+    - name: Ensure Project Directory Exists
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/../../network-health-checker-ui"
+      register: project_dir
+    
+    - name: Fail if project directory not found
+      ansible.builtin.fail:
+        msg: "Directory 'network-health-checker-ui' not found."
+      when: not (project_dir.stat.exists and project_dir.stat.isdir)
+
+    - name: Build backend docker image
+      community.docker.docker_image:
+        name: network-health-backend
+        tag: latest
+        source: build
+        build:
+          path: "{{ playbook_dir }}/../../network-health-checker-ui/backend/"
+          dockerfile: Dockerfile
+      register: backend_build_result
+
+    - name: Show backend build result
+      ansible.builtin.debug:
+        var: backend_build_result
+
+    - name: Build frontend docker image
+      community.docker.docker_image:
+        name: network-health-frontend
+        tag: latest
+        source: build
+        build:
+          path: "{{ playbook_dir }}/../../network-health-checker-ui/frontend/"
+          dockerfile: Dockerfile
+      register: frontend_build_result
+    
+    - name: Show frontend build result
+      ansible.builtin.debug:
+        var: frontend_build_result

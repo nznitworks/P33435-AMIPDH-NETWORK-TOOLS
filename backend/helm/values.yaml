@@ -1,0 +1,76 @@
+tolerations: []
+affinity: {}
+env: []
+replicaCount: 2
+
+# imageRepository: p33435devacr.azurecr.io
+imageName: network-check-backend
+# tag: ""
+
+image:
+  pullPolicy: Always
+
+environment: dev
+applicationPort: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+podAnnotations:
+  description: "Network Health Checker FastAPI backend"
+
+podSecurityContext:
+  runAsNonRoot: true
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+  seccompProfile:
+    type: RuntimeDefault
+
+resources:
+  limits:
+    cpu: 2
+    memory: 2Gi
+  requests:
+    cpu: 200m
+    memory: 200Mi
+
+livenessProbe:
+  path: /api/v1/health/live
+  initialDelaySeconds: 10
+  periodSeconds: 15
+
+readinessProbe:
+  path: /api/v1/health/ready
+  initialDelaySeconds: 10
+  periodSeconds: 15
+
+env:
+  - name: APP_NAME
+    value: Network Health Checker API
+  - name: APP_VERSION
+    value: 1.0.0
+  - name: API_PREFIX
+    value: /api/v1
+  - name: ENVIRONMENT
+    value: dev
+  - name: DEFAULT_TIMEOUT_SECONDS
+    value: "5.0"
+
+config:
+  applicationYaml: |
+    app:
+      featureFlags:
+        diagnosticsEnabled: true
+    logging:
+      level: INFO
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

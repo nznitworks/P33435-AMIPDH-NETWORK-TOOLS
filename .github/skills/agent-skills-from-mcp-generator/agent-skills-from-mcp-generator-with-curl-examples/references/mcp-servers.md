@@ -1,0 +1,5 @@
+- https://scsmcpserver.dev-delivserv-02.apps.test01.ichp.corp.int/mcp/
+- https://camunda-docs.mcp.kapa.ai/
+- https://learn.microsoft.com/api/mcp/
+- https://docs.langchain.com/mcp/
+- https://langfuse.com/api/mcp/

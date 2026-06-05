@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://p159159c44.file.core.windows.net/autobahn-schema/prisma-whitelist-schema.json?sv=2023-01-03&st=2024-04-22T15%3A32%3A08Z&se=2032-04-23T15%3A32%3A00Z&sr=s&sp=rl&sig=gzJgAxUbRFHxp1qQugq2c1uuEvyIlLP4aM5GTBuSGPU%3D
+## https://theforge.ing.net/product/240815/documentation/latest/pages/scanning-task#example-of-how-to-configure-your-whitelist-file
+vulnerabilities:
+  CVE-2026-25645:
+    - python3-pip-wheel:
+        - expirationDate: 2026-09-30
+        - evidence: "backend/documents/gsoc/mitigation_validation_27544873.md"
+        - riskSeverity: medium
+    - python3.11-pip-wheel:
+        - expirationDate: 2026-09-30
+        - evidence: "backend/documents/gsoc/mitigation_validation_27544873.md"
+        - riskSeverity: medium
+#Sample
+#CVE-2022-1471:
+#  - org.yaml_snakeyaml:
+#      - expirationDate: 2024-03-15
+#      - evidence: "https://orangesharing.com/pages/viewpage.action?spaceKey=VMS&title=Open+Vulnerabilities"
+#      - riskSeverity: high
+compliance:
+#Sample
+#- "complianceVulnerability1":
+#    - expirationDate: 2024-05-01
+#    - evidence: evidence iRisk
+#    - riskSeverity: low

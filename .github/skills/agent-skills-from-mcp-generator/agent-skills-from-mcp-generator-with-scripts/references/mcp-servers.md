@@ -1,0 +1,1 @@
+- https://scsmcpserver.dev-delivserv-02.apps.test01.ichp.corp.int/mcp/

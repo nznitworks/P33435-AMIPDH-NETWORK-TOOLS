@@ -1,0 +1,17 @@
+apiVersion: v2
+name: network-check-backend
+description: A Helm chart for deploying the Network Health Checker FastAPI backend on ICHP-DE.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - fastapi
+  - network-health
+  - backend
+  - ichp-de
+maintainers:
+  - name: AMIPDH
+    email: narzeus.nabartey@ing.com
+annotations:
+  security.policy: "restricted"
+  package.source: "ing-base-image"
